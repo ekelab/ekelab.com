@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GraviHop — a one-tap space game about perfect timing</title>
+<meta name="description" content="GraviHop is a free one-tap arcade game for Android. Your ship circles a planet: tap at the right moment to hop to the next one. Combos, a spaceship Workshop, a Warp drive and a new daily challenge every day.">
+<link rel="canonical" href="https://ekelab.com/gravihop/">
+<meta name="theme-color" content="#060A1C">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ekelab.com/gravihop/">
+<meta property="og:site_name" content="GraviHop">
+<meta property="og:title" content="GraviHop — one tap, perfect timing">
+<meta property="og:description" content="Hop from planet to planet with one tap. Free on Google Play. Coming soon to iPhone.">
+<meta property="og:image" content="https://ekelab.com/gravihop/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"MobileApplication","name":"GraviHop","operatingSystem":"Android","applicationCategory":"GameApplication","description":"A one-tap space game about perfect timing.","url":"https://ekelab.com/gravihop/","installUrl":"https://play.google.com/store/apps/details?id=com.ekelab.gravihop","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"EKELAB CORP","url":"https://ekelab.com/"}}
+</script>
+
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+<style>
+:root {
+  --space: #060A1C;
+  --space-2: #0B1230;
+  --panel: rgba(255, 255, 255, 0.045);
+  --panel-line: rgba(255, 255, 255, 0.11);
+  --ink: #F4F6FF;
+  --text: #B9C0DC;
+  --muted: #8F97B8;
+  --teal: #5FE7D6;
+  --gold: #FFC94D;
+  --violet: #B9A7FF;
+  --fire: #FF8A3D;
+  --display: 'Space Grotesk', system-ui, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  background:
+    radial-gradient(900px 600px at 85% -5%, rgba(120, 70, 220, 0.34), transparent 65%),
+    radial-gradient(700px 520px at -10% 30%, rgba(40, 110, 230, 0.22), transparent 65%),
+    radial-gradient(800px 600px at 100% 62%, rgba(190, 60, 170, 0.16), transparent 65%),
+    linear-gradient(180deg, var(--space) 0%, var(--space-2) 55%, var(--space) 100%);
+  background-color: var(--space);
+}
+/* stars: two tiled layers of small dots */
+body::before, body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 37% 64%, rgba(255,255,255,.8) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 58% 32%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 76% 81%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 91% 12%, rgba(255,255,255,.9) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 24% 90%, rgba(255,255,255,.7) 50%, transparent 51%);
+  background-size: 420px 420px; opacity: .55;
+}
+body::after { background-size: 270px 270px; background-position: 130px 60px; opacity: .28; }
+header, main, footer { position: relative; z-index: 1; }
+h1, h2, h3, p, ul, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 10px; }
+img, video { display: block; max-width: 100%; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.display { font-family: var(--display); }
+.eyebrow {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal);
+}
+
+/* Top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+.game { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: 0.01em; }
+.game img { width: 40px; height: 40px; border-radius: 10px; }
+.by { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--muted); }
+.by:hover { color: var(--ink); }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 56px; padding-top: 40px; padding-bottom: 88px; }
+.hero-text { display: flex; flex-direction: column; gap: 22px; }
+.hero h1 {
+  font-family: var(--display); font-weight: 700; font-size: clamp(44px, 7vw, 88px);
+  line-height: 0.98; letter-spacing: -0.03em;
+}
+.hero h1 span { color: var(--teal); }
+.lead { max-width: 520px; font-size: clamp(17px, 1.6vw, 20px); color: var(--text); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); }
+.facts li { display: inline-flex; align-items: center; gap: 8px; }
+.facts li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+/* Store buttons. The Google Play badge is Google's own artwork, with its own clear space. */
+.stores { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; padding-top: 6px; }
+.play-badge { display: inline-block; margin: -16px -14px; border-radius: 16px; transition: transform .15s; }
+.play-badge img { height: 100px; width: auto; }
+.play-badge:hover { transform: translateY(-2px); }
+.soon {
+  display: inline-flex; flex-direction: column; justify-content: center; height: 67px; padding: 0 24px 0 22px;
+  border-radius: 12px; border: 1.5px dashed rgba(255,255,255,.34); background: rgba(0,0,0,.28);
+  line-height: 1.15; cursor: default;
+}
+.soon small { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.soon b { font-family: var(--display); font-size: 23px; font-weight: 600; color: var(--ink); }
+.ios-note { display: none; max-width: 520px; padding: 12px 16px; border-radius: 12px; background: rgba(255, 201, 77, .1); border: 1px solid rgba(255, 201, 77, .35); color: #FFE3A1; font-size: 15px; }
+.ios .ios-note { display: block; }
+
+/* Phone */
+.phone {
+  position: relative; width: min(100%, 330px); margin: 0 auto; padding: 9px; border-radius: 44px;
+  background: #05060D; border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 110px rgba(95, 231, 214, .13);
+}
+.phone > img, .phone > video { width: 100%; height: auto; aspect-ratio: 1 / 2; object-fit: cover; border-radius: 36px; background: #070B1E; }
+.phone > video { aspect-ratio: 480 / 1052; }
+.phone.small { width: min(100%, 290px); border-radius: 40px; padding: 8px; }
+.phone.small > img { border-radius: 33px; }
+.hero figcaption { margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted); }
+
+/* Sections */
+.section { padding-top: 84px; padding-bottom: 84px; }
+.section-head { display: flex; flex-direction: column; gap: 12px; max-width: 720px; margin-bottom: 48px; }
+.section-head h2 { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 4vw, 48px); line-height: 1.08; letter-spacing: -0.025em; }
+.section-head p:not(.eyebrow) { color: var(--text); }
+
+/* How it plays */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.step { padding: 28px; border-radius: 20px; background: var(--panel); border: 1px solid var(--panel-line); }
+.step-num { font-family: var(--display); font-size: 15px; font-weight: 600; color: var(--gold); letter-spacing: 0.1em; }
+.step h3 { font-family: var(--display); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 10px 0 8px; }
+.step p { color: var(--text); font-size: 16px; }
+
+/* Feature rows */
+.rows { display: flex; flex-direction: column; gap: 96px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 56px; }
+.row:nth-child(even) .row-pic { order: 2; }
+.row-text { display: flex; flex-direction: column; gap: 16px; max-width: 470px; }
+.row:nth-child(odd) .row-text { justify-self: start; }
+.row h3 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.025em; }
+.row p { color: var(--text); }
+.ticks { display: flex; flex-direction: column; gap: 10px; color: var(--text); font-size: 16px; }
+.ticks li { position: relative; padding-left: 26px; }
+.ticks li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--teal); }
+.ticks b { color: var(--ink); font-weight: 600; }
+
+/* More */
+.more { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.more li { padding: 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--panel-line); }
+.more h3 { font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+.more p { color: var(--text); font-size: 15.5px; }
+
+/* Screens strip */
+.strip { display: flex; gap: 18px; overflow-x: auto; padding: 4px max(24px, calc((100vw - 1120px) / 2 + 24px)) 22px; scroll-snap-type: x mandatory; scrollbar-color: rgba(255,255,255,.3) transparent; }
+.strip figure { flex: 0 0 auto; width: 220px; scroll-snap-align: center; }
+.strip img { width: 100%; height: auto; aspect-ratio: 1 / 2; border-radius: 22px; border: 1px solid rgba(255,255,255,.14); background: #070B1E; }
+.strip figcaption { margin-top: 10px; text-align: center; font-size: 14px; color: var(--muted); }
+
+/* Get it */
+.get { text-align: center; }
+.get .box {
+  display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 64px 24px; border-radius: 32px;
+  background: radial-gradient(600px 300px at 50% 0%, rgba(95, 231, 214, .16), transparent 70%), var(--panel);
+  border: 1px solid var(--panel-line);
+}
+.get img.icon { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 16px 50px rgba(0,0,0,.5); }
+.get h2 { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.03em; }
+.get p { color: var(--text); max-width: 520px; }
+.get .stores { justify-content: center; }
+.follow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; padding-top: 8px; }
+.follow a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--panel-line); font-size: 15px; font-weight: 500; color: var(--text);
+}
+.follow a:hover { border-color: var(--ink); color: var(--ink); }
+
+/* Footer */
+.foot { border-top: 1px solid var(--panel-line); font-size: 14px; color: var(--muted); }
+.foot .wrap { display: flex; flex-direction: column; gap: 10px; padding-top: 28px; padding-bottom: 36px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+.foot-links a:hover { text-decoration: underline; }
+.legal { font-size: 12.5px; max-width: 760px; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 44px; padding-top: 20px; padding-bottom: 64px; }
+  .steps { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; gap: 32px; }
+  .row:nth-child(even) .row-pic { order: 0; }
+  .row-text { max-width: none; }
+  .rows { gap: 72px; }
+  .section { padding-top: 60px; padding-bottom: 60px; }
+  .section-head { margin-bottom: 32px; }
+}
+@media (max-width: 420px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .play-badge img { height: 80px; }
+  .play-badge { margin: -13px -11px; }
+  .stores { gap: 12px; }
+  .soon { height: 54px; padding: 0 16px; border-radius: 10px; }
+  .soon small { font-size: 11px; letter-spacing: 0.1em; }
+  .soon b { font-size: 19px; }
+  .strip { padding-left: 16px; padding-right: 16px; }
+  .strip figure { width: 190px; }
+  .get .box { padding: 48px 16px; border-radius: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .play-badge { transition: none; }
+  .play-badge:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="game" href="#top" aria-label="GraviHop">
+    <img src="img/icon.png" alt="" width="40" height="40">
+    <span>GraviHop</span>
+  </a>
+  <a class="by" href="/">by ekelab</a>
+</header>
+
+<main id="top">
+
+<section class="wrap hero">
+  <div class="hero-text">
+    <p class="eyebrow">One-tap space arcade</p>
+    <h1>One tap.<br><span>Perfect timing.</span></h1>
+    <p class="lead">Your ship circles a planet. Tap at the right moment and it slips into the next planet's ring. Miss, and the run is over.</p>
+    <p class="ios-note">GraviHop is on Android today. The iPhone version is on its way: follow us on <a href="https://www.instagram.com/gravihop/" rel="noopener" style="text-decoration: underline">Instagram</a> to hear when it lands.</p>
+    <div class="stores">
+      <a class="play-badge" data-store href="https://play.google.com/store/apps/details?id=com.ekelab.gravihop&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dpage">
+        <img src="img/google-play-badge.png" alt="Get it on Google Play" width="258" height="100">
+      </a>
+      <span class="soon" role="img" aria-label="Coming soon to iPhone">
+        <small>Coming soon</small>
+        <b>iPhone</b>
+      </span>
+    </div>
+    <ul class="facts">
+      <li>Free to play</li>
+      <li>No account needed</li>
+      <li>No forced ads</li>
+    </ul>
+  </div>
+  <figure>
+    <div class="phone">
+      <video id="clip" src="img/play.mp4" poster="img/play-poster.webp" width="480" height="1052" autoplay muted loop playsinline preload="metadata" aria-label="GraviHop gameplay: the ship hops from planet to planet, lands five perfect hops in a row and catches fire"></video>
+    </div>
+    <figcaption>Real gameplay, recorded from the game</figcaption>
+  </figure>
+</section>
+
+<section class="wrap section" aria-labelledby="how">
+  <div class="section-head">
+    <p class="eyebrow">How it plays</p>
+    <h2 id="how">Tap when the ship points at the next planet. That's the whole game.</h2>
+  </div>
+  <ul class="steps">
+    <li class="step">
+      <span class="step-num">01</span>
+      <h3>Orbit</h3>
+      <p>Your ship swings around a planet on its own. Every lap burns a little fuel, so don't wait too long.</p>
+    </li>
+    <li class="step">
+      <span class="step-num">02</span>
+      <h3>Tap</h3>
+      <p>One tap launches the ship into the dark. Let go at just the right moment.</p>
+    </li>
+    <li class="step">
+      <span class="step-num">03</span>
+      <h3>Land</h3>
+      <p>Slip into the next planet's capture ring. The deeper you go, the faster the worlds spin and the tighter the timing gets.</p>
+    </li>
+  </ul>
+</section>
+
+<section class="wrap section" aria-labelledby="inside">
+  <div class="section-head">
+    <p class="eyebrow">What's inside</p>
+    <h2 id="inside">Easy to pick up. Hard to put down.</h2>
+  </div>
+  <div class="rows">
+
+    <div class="row">
+      <div class="row-pic"><div class="phone small"><img src="img/cosmic-rain.webp" alt="A perfect landing with a x5 combo: the ship is on fire, circling a pink planet in the nebula" width="600" height="1200" loading="lazy"></div></div>
+      <div class="row-text">
+        <h3>Chain perfect landings and set your ship on fire</h3>
+        <p>Land dead centre to build a combo, up to x5. Five perfect landings in a row and your ship catches fire.</p>
+        <ul class="ticks">
+          <li><b>Stars</b> to grab on the way</li>
+          <li><b>Fuel</b> to watch: every launch and every lap burns it, floating tanks refill it</li>
+          <li><b>Asteroids and drifting planets</b> that try to end your streak</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-pic"><div class="phone small"><img src="img/workshop.webp" alt="The Workshop: a spaceship hangar with the Falcon over the repair pad and cards for the other ships" width="600" height="1200" loading="lazy"></div></div>
+      <div class="row-text">
+        <h3>The Workshop: your spaceship hangar</h3>
+        <p>Spend the stars you collect on new ships, engines and skies. Try any ship or engine over the pad before you buy it.</p>
+        <ul class="ticks">
+          <li><b>8 ships</b>, from the Dart to the Manta</li>
+          <li><b>7 engines</b> that play differently: each is better at one thing and worse at another</li>
+          <li><b>4 skies</b> to fly through</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-pic"><div class="phone small"><img src="img/super-warp.webp" alt="A super warp: the ship smashes through a planet in a burst of light, score 98" width="600" height="1200" loading="lazy"></div></div>
+      <div class="row-text">
+        <h3>The Warp drive</h3>
+        <p>Charge it with landings, then let it go and smash straight through three planets.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-pic"><div class="phone small"><img src="img/daily.webp" alt="The Daily screen: today's run, three missions and the week's results" width="600" height="1200" loading="lazy"></div></div>
+      <div class="row-text">
+        <h3>A new challenge every day</h3>
+        <p>The daily challenge is the same course for everyone, every day. Three missions a day pay out extra stars.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="wrap section" aria-labelledby="fair">
+  <div class="section-head">
+    <p class="eyebrow">Fair play</p>
+    <h2 id="fair">Made to be played, not to get in your way.</h2>
+  </div>
+  <ul class="more">
+    <li>
+      <h3>No forced ads</h3>
+      <p>Watch an ad only if you want a second chance, or go Premium.</p>
+    </li>
+    <li>
+      <h3>No accounts</h3>
+      <p>Open the game and play. There is nothing to sign up for.</p>
+    </li>
+    <li>
+      <h3>Your switches</h3>
+      <p>Synth sound, haptic feedback and screen shake, each with its own switch.</p>
+    </li>
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="screens">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Screens</p>
+      <h2 id="screens">A look at the game</h2>
+    </div>
+  </div>
+  <div>
+    <div class="strip" tabindex="0" role="group" aria-label="Screenshots of GraviHop, scroll sideways">
+      <figure><img src="img/title.webp" alt="The title screen" width="600" height="1200" loading="lazy"><figcaption>Title</figcaption></figure>
+      <figure><img src="img/flight.webp" alt="The ship launches from one planet to the next, combo x3" width="600" height="1200" loading="lazy"><figcaption>In flight</figcaption></figure>
+      <figure><img src="img/cosmic-rain.webp" alt="Cosmic rain in the nebula with the ship on fire" width="600" height="1200" loading="lazy"><figcaption>Streak fire</figcaption></figure>
+      <figure><img src="img/super-warp.webp" alt="A super warp through a planet" width="600" height="1200" loading="lazy"><figcaption>Super warp</figcaption></figure>
+      <figure><img src="img/workshop.webp" alt="The Workshop hangar" width="600" height="1200" loading="lazy"><figcaption>The Workshop</figcaption></figure>
+      <figure><img src="img/daily.webp" alt="The Daily screen" width="600" height="1200" loading="lazy"><figcaption>Daily challenge</figcaption></figure>
+      <figure><img src="img/gameover.webp" alt="Game over with a new best score of 63" width="600" height="1200" loading="lazy"><figcaption>New best</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section get" aria-labelledby="get">
+  <div class="box">
+    <img class="icon" src="img/icon.png" alt="" width="96" height="96" loading="lazy">
+    <h2 id="get">The ship is fast.<br>The timing is tight.</h2>
+    <p>GraviHop is free on Google Play. The iPhone version is coming soon.</p>
+    <div class="stores">
+      <a class="play-badge" data-store href="https://play.google.com/store/apps/details?id=com.ekelab.gravihop&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dpage">
+        <img src="img/google-play-badge.png" alt="Get it on Google Play" width="258" height="100" loading="lazy">
+      </a>
+      <span class="soon" role="img" aria-label="Coming soon to iPhone">
+        <small>Coming soon</small>
+        <b>iPhone</b>
+      </span>
+    </div>
+    <div class="follow">
+      <a href="https://www.instagram.com/gravihop/" rel="noopener">Instagram</a>
+      <a href="https://www.facebook.com/gravihop" rel="noopener">Facebook</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-links">
+      <a href="/">ekelab.com</a>
+      <a href="/gravihop/privacy/">Privacy policy</a>
+      <a href="mailto:dev@ekelab.com">dev@ekelab.com</a>
+    </div>
+    <p>© 2026 EKELAB CORP. GraviHop is a game by ekelab.</p>
+    <p class="legal">Google Play and the Google Play logo are trademarks of Google LLC. iPhone is a trademark of Apple Inc.</p>
+  </div>
+</footer>
+
+<script>
+/* No analytics and no cookies. This only tells Google Play which network a visitor came from
+   (a "referrer" on the store link), so installs from Instagram, TikTok and so on can be counted
+   in the Play Console. A link can say it itself: /gravihop/?from=tiktok */
+(function () {
+  var ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua)) document.documentElement.className += ' ios';
+
+  var src = '';
+  var m = /[?&]from=([a-z0-9_-]{1,24})(&|$)/i.exec(location.search);
+  if (m) src = m[1].toLowerCase();
+  if (!src) {
+    var ref = '';
+    try { ref = new URL(document.referrer).hostname; } catch (e) {}
+    var known = [['instagram', /instagram\./], ['facebook', /facebook\.|fb\.(com|me)/], ['tiktok', /tiktok\./],
+                 ['youtube', /youtube\.|youtu\.be/], ['reddit', /reddit\./], ['x', /(^|\.)(x|twitter)\.com$|(^|\.)t\.co$/],
+                 ['google', /google\./]];
+    for (var i = 0; i < known.length && !src; i++) if (known[i][1].test(ref)) src = known[i][0];
+    if (!src) {
+      if (/Instagram/.test(ua)) src = 'instagram';
+      else if (/FBAN|FBAV|FB_IAB/.test(ua)) src = 'facebook';
+      else if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) src = 'tiktok';
+    }
+  }
+  if (src) {
+    var links = document.querySelectorAll('a[data-store]');
+    for (var j = 0; j < links.length; j++) {
+      links[j].href = 'https://play.google.com/store/apps/details?id=com.ekelab.gravihop&referrer=' +
+        encodeURIComponent('utm_source=' + src + '&utm_medium=social');
+    }
+  }
+
+  var clip = document.getElementById('clip');
+  if (clip && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    clip.removeAttribute('autoplay'); clip.pause(); clip.controls = true;
+  }
+})();
+</script>
+</body>
+</html>
