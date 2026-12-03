@@ -31,8 +31,8 @@
 :root {
   --space: #060A1C;
   --space-2: #0B1230;
-  --panel: rgba(255, 255, 255, 0.045);
-  --panel-line: rgba(255, 255, 255, 0.11);
+  --panel: rgba(13, 18, 44, 0.66);
+  --panel-line: rgba(255, 255, 255, 0.13);
   --ink: #F4F6FF;
   --text: #B9C0DC;
   --muted: #8F97B8;
@@ -47,27 +47,24 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6;
-  -webkit-font-smoothing: antialiased; overflow-x: hidden;
-  background:
-    radial-gradient(900px 600px at 85% -5%, rgba(120, 70, 220, 0.34), transparent 65%),
-    radial-gradient(700px 520px at -10% 30%, rgba(40, 110, 230, 0.22), transparent 65%),
-    radial-gradient(800px 600px at 100% 62%, rgba(190, 60, 170, 0.16), transparent 65%),
-    linear-gradient(180deg, var(--space) 0%, var(--space-2) 55%, var(--space) 100%);
-  background-color: var(--space);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden; background: var(--space);
 }
-/* stars: two tiled layers of small dots */
-body::before, body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image:
-    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 37% 64%, rgba(255,255,255,.8) 50%, transparent 51%),
-    radial-gradient(1.4px 1.4px at 58% 32%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 76% 81%, rgba(255,255,255,.7) 50%, transparent 51%),
-    radial-gradient(1px 1px at 91% 12%, rgba(255,255,255,.9) 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 24% 90%, rgba(255,255,255,.7) 50%, transparent 51%);
-  background-size: 420px 420px; opacity: .55;
+/* The live sky, behind everything: the game's own two skies drifting slowly (the second fades in
+   as the page scrolls, like flying from Deep Space into the Nebula), and a canvas on top with
+   stars, shooting streaks, planets and an orbiting ship (drawn by the script at the end). */
+.sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--space); }
+.sky-a, .sky-b {
+  position: absolute; inset: -8%; background-size: cover; background-position: center;
+  animation: drift 80s ease-in-out infinite alternate; will-change: transform;
 }
-body::after { background-size: 270px 270px; background-position: 130px 60px; opacity: .28; }
+.sky-a { background-image: url(img/sky-deep.webp); }
+.sky-b { background-image: url(img/sky-nebula.webp); opacity: 0; animation-duration: 110s; animation-direction: alternate-reverse; }
+.sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,28,.14), rgba(6,10,28,.34)); }
+.sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+@keyframes drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(1.02) rotate(-1deg); }
+  to { transform: translate3d(3%, 2%, 0) scale(1.12) rotate(1.5deg); }
+}
 header, main, footer { position: relative; z-index: 1; }
 h1, h2, h3, p, ul, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
@@ -217,10 +214,13 @@ img, video { display: block; max-width: 100%; }
   html { scroll-behavior: auto; }
   .play-badge { transition: none; }
   .play-badge:hover { transform: none; }
+  .sky-a, .sky-b { animation: none; }
 }
 </style>
 </head>
 <body>
+
+<div class="sky" aria-hidden="true"><div class="sky-a"></div><div class="sky-b" id="sky2"></div><canvas id="space"></canvas></div>
 
 <header class="wrap top">
   <a class="game" href="#top" aria-label="GraviHop">
@@ -449,6 +449,137 @@ img, video { display: block; max-width: 100%; }
   if (clip && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     clip.removeAttribute('autoplay'); clip.pause(); clip.controls = true;
   }
+})();
+</script>
+<script>
+/* The live sky. Stars at three depths that twinkle and slide past as the page scrolls, streaks
+   of cosmic rain, the game's planets at the edges of the page and a ship circling one of them.
+   Nothing here is needed to read the page: with "reduce motion" set it draws the stars once. */
+(function () {
+  var cv = document.getElementById('space'), sky2 = document.getElementById('sky2');
+  if (!cv || !cv.getContext) return;
+  var g = cv.getContext('2d');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, dpr = 1, stars = [], rain = [], nextRain = 1.5, last = 0, t = 0, raf = 0;
+
+  function pic(name) { var i = new Image(); i.src = 'img/' + name + '.webp'; return i; }
+  var ship = pic('ship');
+  // where: 0..1 of the page's scroll at which the planet is in the middle of the window
+  var planets = [
+    { img: pic('planet-orange-ring'), side: 1, where: 0.10, size: 1.05, orbit: false },
+    { img: pic('planet-teal'), side: -1, where: 0.30, size: 0.9, orbit: true },
+    { img: pic('planet-violet'), side: 1, where: 0.52, size: 0.8, orbit: false },
+    { img: pic('planet-pink-ring'), side: -1, where: 0.74, size: 1.05, orbit: false },
+    { img: pic('planet-blue'), side: 1, where: 0.95, size: 0.9, orbit: true }
+  ];
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.max(70, Math.min(260, Math.round(W * H / 5200)));
+    stars = [];
+    for (var i = 0; i < n; i++) {
+      var z = Math.random() < 0.6 ? rnd(0.12, 0.4) : rnd(0.4, 1);
+      stars.push({ x: Math.random() * W, y: Math.random() * H, z: z, r: 0.5 + z * 1.1,
+                   ph: rnd(0, 6.28), sp: rnd(0.6, 2.4),
+                   c: Math.random() < 0.18 ? '170,215,255' : Math.random() < 0.1 ? '255,226,170' : '255,255,255' });
+    }
+    if (still) draw(0);
+  }
+
+  function draw(dt) {
+    var sc = window.pageYOffset || 0;
+    var max = Math.max(1, document.documentElement.scrollHeight - H), prog = Math.min(1, sc / max);
+    if (sky2) { var k = Math.max(0, Math.min(1, (prog - 0.22) / 0.4)); sky2.style.opacity = (k * k * (3 - 2 * k)).toFixed(3); }
+    g.clearRect(0, 0, W, H);
+
+    // stars
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var y = (s.y - sc * s.z * 0.22 - t * s.z * 5) % (H + 8); if (y < -4) y += H + 8;
+      var a = (0.35 + 0.65 * s.z) * (0.62 + 0.38 * Math.sin(s.ph + t * s.sp));
+      g.fillStyle = 'rgba(' + s.c + ',' + a.toFixed(3) + ')';
+      if (s.r < 1.1) g.fillRect(s.x, y, s.r, s.r);
+      else {
+        g.beginPath(); g.arc(s.x, y, s.r * 0.62, 0, 6.2832); g.fill();
+        if (s.z > 0.86) {   // the nearest ones glint
+          g.fillStyle = 'rgba(' + s.c + ',' + (a * 0.28).toFixed(3) + ')';
+          g.fillRect(s.x - 4.5, y - 0.4, 9, 0.8); g.fillRect(s.x - 0.4, y - 4.5, 0.8, 9);
+        }
+      }
+    }
+    if (still) return;
+
+    // planets at the edges, moving a little slower than the page
+    var narrow = W < 700, margin = Math.max(0, (W - 1120) / 2);
+    for (var p = 0; p < planets.length; p++) {
+      var pl = planets[p], im = pl.img;
+      if (!im.complete || !im.naturalWidth) continue;
+      var d = (narrow ? 104 : 168) * pl.size, h = d * im.naturalHeight / im.naturalWidth;
+      var off = margin >= d * 0.85 ? margin * 0.5 : -d * 0.14;        // free in the margin, or peeking in
+      var cx = pl.side < 0 ? off : W - off;
+      var cy = H * 0.5 + (pl.where * max - sc) * 0.62 + Math.sin(t * 0.35 + p * 1.7) * 7;
+      var reach = d * 1.6;
+      if (cy < -reach || cy > H + reach) continue;
+      g.globalAlpha = narrow ? 0.5 : 0.92;
+      if (pl.orbit && !narrow) {
+        var R = d * 0.92, ang = t * 0.85 + p;
+        g.save(); g.translate(cx, cy);
+        g.setLineDash([5, 7]); g.lineWidth = 1.2; g.strokeStyle = 'rgba(190,205,255,0.32)';
+        g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.stroke(); g.setLineDash([]);
+        g.lineCap = 'round';
+        for (var q = 0; q < 16; q++) {            // the trail: a fading arc behind the ship
+          var a0 = ang - 1.25 + q * 0.078;
+          g.strokeStyle = 'rgba(95,231,214,' + (0.04 + 0.5 * q / 16).toFixed(3) + ')';
+          g.lineWidth = 1 + 2.4 * q / 16;
+          g.beginPath(); g.arc(0, 0, R, a0, a0 + 0.085); g.stroke();
+        }
+        if (ship.complete && ship.naturalWidth) {
+          var sw = 34, sh = sw * ship.naturalHeight / ship.naturalWidth;
+          g.translate(Math.cos(ang) * R, Math.sin(ang) * R); g.rotate(ang + Math.PI / 2);
+          g.drawImage(ship, -sw / 2, -sh / 2, sw, sh);
+        }
+        g.restore();
+      }
+      g.drawImage(im, cx - d / 2, cy - h / 2, d, h);
+      g.globalAlpha = 1;
+    }
+
+    // cosmic rain: a streak now and then, falling from the upper right
+    nextRain -= dt;
+    if (nextRain <= 0) {
+      var burst = Math.random() < 0.25 ? 3 : 1;
+      for (var b = 0; b < burst; b++) rain.push({ x: rnd(0.15, 1.25) * W, y: rnd(-80, H * 0.35), v: rnd(900, 1500), len: rnd(110, 230), life: 0, dur: rnd(0.7, 1.1), w: rnd(1, 1.8) });
+      nextRain = rnd(1.6, 5);
+    }
+    g.lineCap = 'round';
+    for (var r = rain.length - 1; r >= 0; r--) {
+      var d2 = rain[r]; d2.life += dt;
+      if (d2.life > d2.dur) { rain.splice(r, 1); continue; }
+      d2.x -= 0.42 * d2.v * dt; d2.y += 0.907 * d2.v * dt;
+      var f = Math.sin(Math.PI * d2.life / d2.dur);
+      var tx = d2.x + 0.42 * d2.len, ty = d2.y - 0.907 * d2.len;
+      var gr = g.createLinearGradient(d2.x, d2.y, tx, ty);
+      gr.addColorStop(0, 'rgba(235,245,255,' + (0.85 * f).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(160,200,255,0)');
+      g.strokeStyle = gr; g.lineWidth = d2.w;
+      g.beginPath(); g.moveTo(d2.x, d2.y); g.lineTo(tx, ty); g.stroke();
+    }
+  }
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t += dt;
+    draw(dt);
+    raf = document.hidden ? 0 : requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', size);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !still && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  });
+  size();
+  if (!still) raf = requestAnimationFrame(function (now) { last = now; frame(now); });
 })();
 </script>
 </body>
