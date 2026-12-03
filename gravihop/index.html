@@ -98,19 +98,22 @@ img, video { display: block; max-width: 100%; }
 .facts li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 
 /* Store buttons. The Google Play badge is Google's own artwork, with its own clear space. */
-.stores { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; padding-top: 6px; }
-.play-badge { display: inline-block; margin: -16px -14px; border-radius: 16px; transition: transform .15s; }
-.play-badge img { height: 100px; width: auto; }
+.stores { --badge: 100px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; padding-top: 6px; }
+.play-badge { display: inline-block; margin: calc(var(--badge) * -0.164); border-radius: 16px; transition: transform .15s; }
+.play-badge img { height: var(--badge); width: auto; }
 .play-badge:hover { transform: translateY(-2px); }
+/* The iPhone tile is drawn to the Google Play badge's own measures (its art is 564 x 168 inside
+   the 646 x 250 picture): same box, border, corner, logo height and two lines of text. 1em here
+   is the height of the badge's art. */
 .soon {
-  display: inline-flex; align-items: center; gap: 12px; height: 67px; padding: 0 24px 0 18px;
-  border-radius: 12px; border: 1.5px dashed rgba(255,255,255,.34); background: rgba(0,0,0,.28);
-  line-height: 1.15; cursor: default;
+  font-size: calc(var(--badge) * 0.672); display: inline-flex; align-items: center; gap: .17em;
+  width: 3.357em; height: 1em; padding-left: .21em; border-radius: .125em;
+  border: .024em solid #A6A6A6; background: #000; color: #FFF; line-height: 1; cursor: default;
 }
-.soon span { display: flex; flex-direction: column; }
-.soon .apple { width: 31px; height: 31px; flex: none; color: var(--ink); margin-top: -3px; }
-.soon small { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
-.soon b { font-family: var(--display); font-size: 23px; font-weight: 600; color: var(--ink); }
+.soon .apple { width: .64em; height: .64em; flex: none; margin-top: -.045em; }
+.soon span { display: flex; flex-direction: column; gap: .07em; }
+.soon small { font-family: var(--body); font-size: .2em; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+.soon b { font-family: var(--display); font-size: .45em; font-weight: 500; letter-spacing: -.01em; }
 .ios-note { display: none; max-width: 520px; padding: 12px 16px; border-radius: 12px; background: rgba(255, 201, 77, .1); border: 1px solid rgba(255, 201, 77, .35); color: #FFE3A1; font-size: 15px; }
 .ios .ios-note { display: block; }
 
@@ -200,13 +203,9 @@ img, video { display: block; max-width: 100%; }
   .rows { gap: 80px; }
   .step { padding: 22px; }
   .step h3 { font-size: 23px; }
-  .play-badge img { height: 86px; }
-  .play-badge { margin: -14px -12px; }
-  .stores { gap: 12px; }
-  .soon { height: 58px; padding: 0 18px 0 14px; gap: 10px; }
-  .soon .apple { width: 27px; height: 27px; }
-  .soon b { font-size: 21px; }
+  .stores { --badge: 80px; gap: 12px; }
 }
+@media (max-width: 820px) { .stores { --badge: 72px; } }
 /* Phones, upright: one column */
 @media (max-width: 700px) {
   .hero { grid-template-columns: 1fr; gap: 44px; padding-top: 20px; padding-bottom: 64px; }
@@ -218,6 +217,7 @@ img, video { display: block; max-width: 100%; }
   .section { padding-top: 56px; padding-bottom: 56px; }
   .section-head { margin-bottom: 28px; }
   .phone, .phone.small { width: min(100%, 300px); }
+  .stores { --badge: 80px; }
 }
 /* Phones on their side: short windows */
 @media (max-height: 520px) and (min-width: 560px) {
@@ -239,18 +239,12 @@ img, video { display: block; max-width: 100%; }
   body { font-size: 16px; }
   .wrap { padding-left: 16px; padding-right: 16px; }
   .step, .more li { padding: 20px; }
-  .play-badge img { height: 80px; }
-  .play-badge { margin: -13px -11px; }
-  .stores { gap: 12px; }
-  .soon { height: 54px; padding: 0 14px 0 11px; gap: 8px; border-radius: 10px; }
-  .soon .apple { width: 24px; height: 24px; }
-  .soon small { font-size: 11px; letter-spacing: 0.1em; }
-  .soon b { font-size: 19px; }
+  .stores { --badge: clamp(62px, calc((100vw - 42px) / 4.512), 80px); gap: 10px; }
   .get .box { padding: 48px 16px; border-radius: 24px; }
 }
 /* Very small phones: the two store tiles sit one under the other, full size */
 @media (max-width: 345px) {
-  .stores { flex-direction: column; align-items: flex-start; }
+  .stores { --badge: 84px; flex-direction: column; align-items: flex-start; }
   .get .stores { align-items: center; }
   .game { font-size: 20px; }
 }
