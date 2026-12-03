@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GraviHop — a one-tap space game about perfect timing</title>
 <meta name="description" content="GraviHop is a free one-tap arcade game for Android. Your ship circles a planet: tap at the right moment to hop to the next one. Combos, a spaceship Workshop, a Warp drive and a new daily challenge every day.">
 <link rel="canonical" href="https://ekelab.com/gravihop/">
@@ -71,7 +71,7 @@ ul { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 10px; }
 img, video { display: block; max-width: 100%; }
-.wrap { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
 .display { font-family: var(--display); }
 .eyebrow {
   font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal);
@@ -88,7 +88,7 @@ img, video { display: block; max-width: 100%; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 56px; padding-top: 40px; padding-bottom: 88px; }
 .hero-text { display: flex; flex-direction: column; gap: 22px; }
 .hero h1 {
-  font-family: var(--display); font-weight: 700; font-size: clamp(44px, 7vw, 88px);
+  font-family: var(--display); font-weight: 700; font-size: clamp(38px, 7vw + 12px, 88px);
   line-height: 0.98; letter-spacing: -0.03em;
 }
 .hero h1 span { color: var(--teal); }
@@ -114,13 +114,13 @@ img, video { display: block; max-width: 100%; }
 
 /* Phone */
 .phone {
-  position: relative; width: min(100%, 330px); margin: 0 auto; padding: 9px; border-radius: 44px;
+  position: relative; width: min(100%, 330px, max(210px, calc((100vh - 170px) * 0.456))); margin: 0 auto; padding: 9px; border-radius: 44px;
   background: #05060D; border: 1px solid rgba(255,255,255,.16);
   box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 110px rgba(95, 231, 214, .13);
 }
 .phone > img, .phone > video { width: 100%; height: auto; aspect-ratio: 1 / 2; object-fit: cover; border-radius: 36px; background: #070B1E; }
 .phone > video { aspect-ratio: 480 / 1052; }
-.phone.small { width: min(100%, 290px); border-radius: 40px; padding: 8px; }
+.phone.small { width: min(100%, 290px, max(200px, 42vh)); border-radius: 40px; padding: 8px; }
 .phone.small > img { border-radius: 33px; }
 .hero figcaption { margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted); }
 
@@ -156,12 +156,6 @@ img, video { display: block; max-width: 100%; }
 .more h3 { font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
 .more p { color: var(--text); font-size: 15.5px; }
 
-/* Screens strip */
-.strip { display: flex; gap: 18px; overflow-x: auto; padding: 4px max(24px, calc((100vw - 1120px) / 2 + 24px)) 22px; scroll-snap-type: x mandatory; scrollbar-color: rgba(255,255,255,.3) transparent; }
-.strip figure { flex: 0 0 auto; width: 220px; scroll-snap-align: center; }
-.strip img { width: 100%; height: auto; aspect-ratio: 1 / 2; border-radius: 22px; border: 1px solid rgba(255,255,255,.14); background: #070B1E; }
-.strip figcaption { margin-top: 10px; text-align: center; font-size: 14px; color: var(--muted); }
-
 /* Get it */
 .get { text-align: center; }
 .get .box {
@@ -188,27 +182,73 @@ img, video { display: block; max-width: 100%; }
 .foot-links a:hover { text-decoration: underline; }
 .legal { font-size: 12.5px; max-width: 760px; }
 
-@media (max-width: 860px) {
+/* Wide screens: a little more room and larger text */
+@media (min-width: 1500px) {
+  body { font-size: 18px; }
+  .wrap { max-width: 1240px; }
+  .hero { gap: 80px; }
+}
+/* Very large monitors and televisions: the whole page drawn larger, so it does not sit small in the middle */
+@media (min-width: 2200px) { header, main, footer { zoom: 1.35; } }
+@media (min-width: 3200px) { header, main, footer { zoom: 1.8; } }
+/* Tablets and small laptops: still two columns, tighter */
+@media (max-width: 1000px) {
+  .hero { gap: 36px; padding-bottom: 72px; }
+  .row { gap: 36px; }
+  .rows { gap: 80px; }
+  .step { padding: 22px; }
+  .step h3 { font-size: 23px; }
+  .play-badge img { height: 86px; }
+  .play-badge { margin: -14px -12px; }
+  .stores { gap: 12px; }
+  .soon { height: 58px; padding: 0 18px; }
+  .soon b { font-size: 21px; }
+}
+/* Phones, upright: one column */
+@media (max-width: 700px) {
   .hero { grid-template-columns: 1fr; gap: 44px; padding-top: 20px; padding-bottom: 64px; }
   .steps { grid-template-columns: 1fr; }
-  .row { grid-template-columns: 1fr; gap: 32px; }
+  .row { grid-template-columns: 1fr; gap: 28px; }
   .row:nth-child(even) .row-pic { order: 0; }
   .row-text { max-width: none; }
-  .rows { gap: 72px; }
-  .section { padding-top: 60px; padding-bottom: 60px; }
-  .section-head { margin-bottom: 32px; }
+  .rows { gap: 64px; }
+  .section { padding-top: 56px; padding-bottom: 56px; }
+  .section-head { margin-bottom: 28px; }
+  .phone, .phone.small { width: min(100%, 300px); }
+}
+/* Phones on their side: short windows */
+@media (max-height: 520px) and (min-width: 560px) {
+  .top { padding-top: 6px; padding-bottom: 6px; }
+  .hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); align-items: start; gap: 28px; padding-top: 4px; padding-bottom: 48px; }
+  .hero-text { gap: 12px; }
+  .hero h1 { font-size: clamp(30px, 5vw, 44px); }
+  .hero h1 br { display: none; }
+  .lead { font-size: 16px; max-width: none; }
+  .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .row:nth-child(even) .row-pic { order: 2; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .phone, .phone.small { width: min(100%, 230px); }
+  .phone, .phone.small { border-radius: 32px; padding: 6px; }
+  .phone > img, .phone > video, .phone.small > img { border-radius: 26px; }
+  .section { padding-top: 48px; padding-bottom: 48px; }
 }
 @media (max-width: 420px) {
+  body { font-size: 16px; }
   .wrap { padding-left: 16px; padding-right: 16px; }
+  .step, .more li { padding: 20px; }
   .play-badge img { height: 80px; }
   .play-badge { margin: -13px -11px; }
   .stores { gap: 12px; }
   .soon { height: 54px; padding: 0 16px; border-radius: 10px; }
   .soon small { font-size: 11px; letter-spacing: 0.1em; }
   .soon b { font-size: 19px; }
-  .strip { padding-left: 16px; padding-right: 16px; }
-  .strip figure { width: 190px; }
   .get .box { padding: 48px 16px; border-radius: 24px; }
+}
+/* Very small phones: the two store tiles sit one under the other, full size */
+@media (max-width: 345px) {
+  .stores { flex-direction: column; align-items: flex-start; }
+  .get .stores { align-items: center; }
+  .game { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -235,7 +275,7 @@ img, video { display: block; max-width: 100%; }
 <section class="wrap hero">
   <div class="hero-text">
     <p class="eyebrow">One-tap space arcade</p>
-    <h1>One tap.<br><span>Perfect timing.</span></h1>
+    <h1>One tap.<br> <span>Perfect timing.</span></h1>
     <p class="lead">Your ship circles a planet. Tap at the right moment and it slips into the next planet's ring. Miss, and the run is over.</p>
     <p class="ios-note">GraviHop is on Android today. The iPhone version is on its way: follow us on <a href="https://www.instagram.com/gravihop/" rel="noopener" style="text-decoration: underline">Instagram</a> to hear when it lands.</p>
     <div class="stores">
@@ -358,26 +398,6 @@ img, video { display: block; max-width: 100%; }
   </ul>
 </section>
 
-<section class="section" aria-labelledby="screens">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Screens</p>
-      <h2 id="screens">A look at the game</h2>
-    </div>
-  </div>
-  <div>
-    <div class="strip" tabindex="0" role="group" aria-label="Screenshots of GraviHop, scroll sideways">
-      <figure><img src="img/title.webp" alt="The title screen" width="600" height="1200" loading="lazy"><figcaption>Title</figcaption></figure>
-      <figure><img src="img/flight.webp" alt="The ship launches from one planet to the next, combo x3" width="600" height="1200" loading="lazy"><figcaption>In flight</figcaption></figure>
-      <figure><img src="img/cosmic-rain.webp" alt="Cosmic rain in the nebula with the ship on fire" width="600" height="1200" loading="lazy"><figcaption>Streak fire</figcaption></figure>
-      <figure><img src="img/super-warp.webp" alt="A super warp through a planet" width="600" height="1200" loading="lazy"><figcaption>Super warp</figcaption></figure>
-      <figure><img src="img/workshop.webp" alt="The Workshop hangar" width="600" height="1200" loading="lazy"><figcaption>The Workshop</figcaption></figure>
-      <figure><img src="img/daily.webp" alt="The Daily screen" width="600" height="1200" loading="lazy"><figcaption>Daily challenge</figcaption></figure>
-      <figure><img src="img/gameover.webp" alt="Game over with a new best score of 63" width="600" height="1200" loading="lazy"><figcaption>New best</figcaption></figure>
-    </div>
-  </div>
-</section>
-
 <section class="wrap section get" aria-labelledby="get">
   <div class="box">
     <img class="icon" src="img/icon.png" alt="" width="96" height="96" loading="lazy">
@@ -448,6 +468,8 @@ img, video { display: block; max-width: 100%; }
   var clip = document.getElementById('clip');
   if (clip && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     clip.removeAttribute('autoplay'); clip.pause(); clip.controls = true;
+  } else if (clip) {   // a phone that will not start a video by itself (battery saver): a tap does
+    clip.addEventListener('click', function () { if (clip.paused) clip.play(); else clip.pause(); });
   }
 })();
 </script>
@@ -460,7 +482,8 @@ img, video { display: block; max-width: 100%; }
   if (!cv || !cv.getContext) return;
   var g = cv.getContext('2d');
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var W = 0, H = 0, dpr = 1, stars = [], rain = [], nextRain = 1.5, last = 0, t = 0, raf = 0;
+  var W = 0, H = 0, dpr = 1, stars = [], rain = [], nextRain = 1.5, last = 0, t = 0, raf = 0, margin = 0, big = 1;
+  var column = document.querySelector('main .wrap');
 
   function pic(name) { var i = new Image(); i.src = 'img/' + name + '.webp'; return i; }
   var ship = pic('ship');
@@ -476,9 +499,13 @@ img, video { display: block; max-width: 100%; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var keep = stars.length && window.innerWidth === W;   // a phone's address bar came or went
     W = window.innerWidth; H = window.innerHeight;
+    margin = column ? Math.max(0, column.getBoundingClientRect().left) : 0;   // the free strip beside the text
+    big = W >= 3200 ? 1.8 : W >= 2200 ? 1.35 : 1;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (keep) { if (still) draw(0); return; }
     var n = Math.max(70, Math.min(260, Math.round(W * H / 5200)));
     stars = [];
     for (var i = 0; i < n; i++) {
@@ -514,18 +541,18 @@ img, video { display: block; max-width: 100%; }
     if (still) return;
 
     // planets at the edges, moving a little slower than the page
-    var narrow = W < 700, margin = Math.max(0, (W - 1120) / 2);
+    var narrow = W < 700;
     for (var p = 0; p < planets.length; p++) {
       var pl = planets[p], im = pl.img;
       if (!im.complete || !im.naturalWidth) continue;
-      var d = (narrow ? 104 : 168) * pl.size, h = d * im.naturalHeight / im.naturalWidth;
-      var off = margin >= d * 0.85 ? margin * 0.5 : -d * 0.14;        // free in the margin, or peeking in
+      var d = (narrow ? 104 : 168) * pl.size * big, h = d * im.naturalHeight / im.naturalWidth;
+      var free = margin >= d * 0.85, off = free ? margin * 0.5 : -d * 0.14;   // free in the margin, or peeking in
       var cx = pl.side < 0 ? off : W - off;
       var cy = H * 0.5 + (pl.where * max - sc) * 0.62 + Math.sin(t * 0.35 + p * 1.7) * 7;
       var reach = d * 1.6;
       if (cy < -reach || cy > H + reach) continue;
-      g.globalAlpha = narrow ? 0.5 : 0.92;
-      if (pl.orbit && !narrow) {
+      g.globalAlpha = narrow ? 0.5 : free ? 0.92 : 0.8;
+      if (pl.orbit && free) {
         var R = d * 0.92, ang = t * 0.85 + p;
         g.save(); g.translate(cx, cy);
         g.setLineDash([5, 7]); g.lineWidth = 1.2; g.strokeStyle = 'rgba(190,205,255,0.32)';
@@ -538,7 +565,7 @@ img, video { display: block; max-width: 100%; }
           g.beginPath(); g.arc(0, 0, R, a0, a0 + 0.085); g.stroke();
         }
         if (ship.complete && ship.naturalWidth) {
-          var sw = 34, sh = sw * ship.naturalHeight / ship.naturalWidth;
+          var sw = 34 * big, sh = sw * ship.naturalHeight / ship.naturalWidth;
           g.translate(Math.cos(ang) * R, Math.sin(ang) * R); g.rotate(ang + Math.PI / 2);
           g.drawImage(ship, -sw / 2, -sh / 2, sw, sh);
         }
